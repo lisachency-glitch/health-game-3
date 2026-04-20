@@ -1,0 +1,162 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<title>健康知識測驗遊戲</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f8fb;
+        text-align: center;
+        padding: 30px;
+    }
+    .container {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        max-width: 500px;
+        margin: auto;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    h1 { color: #2c7be5; }
+    button {
+        display: block;
+        width: 100%;
+        margin: 10px 0;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        background: #e9ecef;
+        transition: 0.3s;
+    }
+    button:hover {
+        background: #d6e4ff;
+    }
+    .correct { background: #a7f3d0 !important; }
+    .wrong { background: #fecaca !important; }
+    .progress {
+        height: 10px;
+        background: #ddd;
+        border-radius: 5px;
+        margin: 10px 0;
+    }
+    .progress-bar {
+        height: 10px;
+        background: #2c7be5;
+        border-radius: 5px;
+        width: 0%;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>健康知識測驗 🎯</h1>
+    <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    <p id="question"></p>
+    <div id="answers"></div>
+    <p id="feedback"></p>
+    <p id="score"></p>
+    <button onclick="restart()">重新開始</button>
+</div>
+
+<script>
+const quiz = [
+    {
+        q: "每天建議至少喝多少水？",
+        a: ["500ml", "1000ml", "1500-2000ml", "3000ml"],
+        correct: 2,
+        explain: "一般成人建議每日約1500-2000ml水分。"
+    },
+    {
+        q: "哪一種食物含糖量最高？",
+        a: ["白飯", "可樂", "雞胸肉", "青菜"],
+        correct: 1,
+        explain: "含糖飲料是高糖來源。"
+    },
+    {
+        q: "每週建議運動至少幾分鐘？",
+        a: ["30分鐘", "60分鐘", "150分鐘", "300分鐘"],
+        correct: 2,
+        explain: "WHO建議每週至少150分鐘中等強度運動。"
+    },
+    {
+        q: "睡眠不足可能影響什麼？",
+        a: ["免疫力", "情緒", "記憶力", "以上皆是"],
+        correct: 3,
+        explain: "睡眠影響多個身體與心理功能。"
+    }
+];
+
+let current = 0;
+let score = 0;
+
+function loadQuestion() {
+    const q = quiz[current];
+    document.getElementById("question").innerText = q.q;
+    document.getElementById("answers").innerHTML = "";
+    document.getElementById("feedback").innerText = "";
+
+    q.a.forEach((ans, i) => {
+        const btn = document.createElement("button");
+        btn.innerText = ans;
+        btn.onclick = () => checkAnswer(i, btn);
+        document.getElementById("answers").appendChild(btn);
+    });
+
+    updateProgress();
+}
+
+function checkAnswer(i, btn) {
+    const q = quiz[current];
+    const buttons = document.querySelectorAll("#answers button");
+
+    buttons.forEach(b => b.disabled = true);
+
+    if (i === q.correct) {
+        btn.classList.add("correct");
+        score++;
+        document.getElementById("feedback").innerText = "✔ 正確！ " + q.explain;
+    } else {
+        btn.classList.add("wrong");
+        buttons[q.correct].classList.add("correct");
+        document.getElementById("feedback").innerText = "✘ 錯誤！ " + q.explain;
+    }
+
+    document.getElementById("score").innerText = `分數：${score}`;
+
+    setTimeout(() => {
+        current++;
+        if (current < quiz.length) {
+            loadQuestion();
+        } else {
+            endGame();
+        }
+    }, 1500);
+}
+
+function updateProgress() {
+    const percent = (current / quiz.length) * 100;
+    document.getElementById("progressBar").style.width = percent + "%";
+}
+
+function endGame() {
+    document.getElementById("question").innerText = "測驗完成！";
+    document.getElementById("answers").innerHTML = "";
+    document.getElementById("feedback").innerText = `你的總分是 ${score} / ${quiz.length}`;
+}
+
+function restart() {
+    current = 0;
+    score = 0;
+    loadQuestion();
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
+```
